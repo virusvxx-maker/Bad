@@ -22,6 +22,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
   font-family:'Manrope',system-ui,sans-serif;font-size:17px;line-height:1.65;color:var(--ink);
@@ -202,6 +203,19 @@ h2 em{font-style:italic;font-weight:500;color:var(--teal2)}
 .info .row span{color:var(--muted);font-weight:600}
 .info .row b{font-weight:700;text-align:right}
 .info .row b.dev{background:linear-gradient(100deg,var(--blue),var(--green),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stack{display:grid;gap:18px}
+.whats{padding:26px 28px}
+.whats h3{font-size:19px;margin-bottom:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.whats .pill{font-size:12px;font-weight:800;letter-spacing:.08em;padding:4px 11px;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--teal),var(--teal2))}
+.whats .when{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:12px}
+.whats ul{list-style:none;display:grid;gap:8px;color:var(--ink2);font-size:15.5px}
+.whats li{display:flex;gap:10px}
+.whats li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green))}
+.whats details{margin-top:14px;padding:0;border-radius:0;border-top:1px solid var(--line);background:none;box-shadow:none;border-inline:0;border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.whats summary{padding:14px 0 4px;font-size:15px}
+.hist{display:grid;gap:10px;padding:8px 0 4px;color:var(--ink2);font-size:14.5px}
+.hist div{display:flex;justify-content:space-between;gap:12px}
+.hist b{color:var(--ink)}
 @media(min-width:900px){.about-grid{grid-template-columns:1fr 1fr;gap:70px}}
 
 /* ===== install ===== */
@@ -415,13 +429,25 @@ footer a:hover{color:var(--ink)}
         <h2 class="rv" style="--d:.06s">Made for students who want to <em>do well.</em></h2>
         <p class="rv" style="--d:.12s">Sadupyog (सदुपयोग) means “making good use of”. The app is built to help board exam students use their study time well, with answers, tough practice, marking schemes and tests in one place. More features are on the way.</p>
       </div>
-      <div class="info glass rv" style="--d:.1s">
-        <div class="row"><span>App name</span><b>Sadupyog</b></div>
-        <div class="row"><span>Platform</span><b>Android (APK)</b></div>
-        <div class="row"><span>Made for</span><b>Board exam students</b></div>
-        <div class="row" data-ver><span>Version</span><b data-fill="version"></b></div>
-        <div class="row" data-size><span>Size</span><b data-fill="size"></b></div>
-        <div class="row"><span>Made by</span><b class="dev">Dev Giri</b></div>
+      <div class="stack">
+        <div class="info glass rv" style="--d:.1s">
+          <div class="row"><span>App name</span><b>Sadupyog</b></div>
+          <div class="row"><span>Platform</span><b>Android (APK)</b></div>
+          <div class="row"><span>Made for</span><b>Board exam students</b></div>
+          <div class="row" data-ver><span>Version</span><b data-fill="version"></b></div>
+          <div class="row" data-size><span>Size</span><b data-fill="size"></b></div>
+          <div class="row" data-date hidden><span>Updated</span><b data-fill="date"></b></div>
+          <div class="row"><span>Made by</span><b class="dev">Dev Giri</b></div>
+        </div>
+        <div class="whats glass rv" style="--d:.18s" id="whats" hidden>
+          <h3>What's new <span class="pill" id="wnVer"></span></h3>
+          <div class="when" id="wnDate"></div>
+          <ul id="wnList"></ul>
+          <details id="histBox" hidden>
+            <summary>Version history</summary>
+            <div class="hist" id="histList"></div>
+          </details>
+        </div>
       </div>
     </div>
   </section>
@@ -500,14 +526,48 @@ document.querySelectorAll('.dl-btn').forEach(btn=>{
   }
 });
 
-/* ---- version / size ---- */
-[['version','data-ver',CONFIG.APP_VERSION],['size','data-size',CONFIG.APP_SIZE]].forEach(([k,attr,val])=>{
-  const row = document.querySelector('['+attr+']');
-  if(!row) return;
-  if(val){ row.querySelector('[data-fill="'+k+'"]').textContent = val; } else { row.remove(); }
-});
-const meta = [CONFIG.APP_VERSION && 'Version '+CONFIG.APP_VERSION, CONFIG.APP_SIZE, 'Android'].filter(Boolean).join('  ·  ');
-document.getElementById('dlMeta').textContent = meta;
+/* ---- version system: version.json (written by release.py) fills these in ---- */
+function fmtDate(iso){
+  const d = new Date(iso + 'T00:00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+function showInfo(v){
+  const set = (attr,key,val)=>{
+    const row = document.querySelector('['+attr+']'); if(!row) return;
+    row.hidden = !val;
+    if(val) row.querySelector('[data-fill="'+key+'"]').textContent = val;
+  };
+  set('data-ver','version',v.version);
+  set('data-size','size',v.size);
+  set('data-date','date',v.date && fmtDate(v.date));
+  document.getElementById('dlMeta').textContent =
+    [v.version && 'Version '+v.version, v.size, v.date && 'Updated '+fmtDate(v.date), 'Android'].filter(Boolean).join('  ·  ');
+}
+function showWhatsNew(v){
+  if(!v.version || !Array.isArray(v.notes) || !v.notes.length) return;
+  document.getElementById('wnVer').textContent = 'v' + v.version;
+  document.getElementById('wnDate').textContent = v.date ? 'Released ' + fmtDate(v.date) : '';
+  const ul = document.getElementById('wnList'); ul.textContent = '';
+  v.notes.forEach(n=>{ const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+  if(Array.isArray(v.history) && v.history.length > 1){
+    const box = document.getElementById('histList'); box.textContent = '';
+    v.history.forEach(h=>{
+      const r = document.createElement('div');
+      const a = document.createElement('b'); a.textContent = 'v' + h.version;
+      const b = document.createElement('span'); b.textContent = [h.size, h.date && fmtDate(h.date)].filter(Boolean).join(' · ');
+      r.append(a,b); box.appendChild(r);
+    });
+    document.getElementById('histBox').hidden = false;
+  }
+  document.getElementById('whats').hidden = false;
+}
+showInfo({version:CONFIG.APP_VERSION, size:CONFIG.APP_SIZE});            // fallback (works even without version.json)
+fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+  if(!v) return;
+  showInfo(v); showWhatsNew(v);
+  const f = (v.version ? 'Sadupyog-v'+v.version : 'Sadupyog') + '.apk';
+  document.querySelectorAll('.dl-btn').forEach(b=>{ if(CONFIG.APK_URL) b.setAttribute('download', f); });
+}).catch(()=>{});
 
 /* ---- reveal on scroll ---- */
 const io = new IntersectionObserver(es=>es.forEach(e=>{
