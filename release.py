@@ -4,6 +4,7 @@ Sadupyog release helper.
 
 Usage:
     python3 release.py path/to/app-debug.apk --notes "Faster loading; New PDF tests"
+    python3 release.py path/to/app-debug.apk --version 52 --notes "..."   # show a different version name
 
 What it does (no extra packages needed):
   1. Reads versionName / versionCode from the APK itself.
@@ -11,8 +12,8 @@ What it does (no extra packages needed):
   3. Updates version.json  -> the website shows version, size, date and "What's new" from it.
   4. Updates the fallback values inside index.html.
 
-If the versionCode is the same as the latest release, that release is refreshed in place.
-If it is higher, a new entry is added to the version history.
+If the version name and versionCode are the same as the latest release, that release is refreshed in place.
+Otherwise a new entry is added to the version history.
 Notes are separated with ";".
 """
 import argparse, json, os, re, shutil, struct, sys, zipfile
@@ -65,11 +66,12 @@ def read_manifest(apk):
 def main():
     ap = argparse.ArgumentParser(description="Publish a new Sadupyog APK to the website folder.")
     ap.add_argument("apk")
+    ap.add_argument("--version", default="", help="Show this version name instead of the one inside the APK")
     ap.add_argument("--notes", default="", help='What\'s new, separated with ";"')
     a = ap.parse_args()
 
     m = read_manifest(a.apk)
-    name = str(m.get("versionName", "1.0"))
+    name = a.version.strip() or str(m.get("versionName", "1.0"))
     code = int(m.get("versionCode", 1))
     size = f"{os.path.getsize(a.apk) / 1048576:.1f} MB"
     ist = timezone(timedelta(hours=5, minutes=30))
@@ -81,7 +83,7 @@ def main():
     vp = os.path.join(HERE, "version.json")
     data = json.load(open(vp, encoding="utf-8")) if os.path.exists(vp) else {"history": []}
     hist = data.get("history", [])
-    if hist and hist[0].get("versionCode") == code:
+    if hist and hist[0].get("versionCode") == code and hist[0].get("version") == name:
         entry = hist[0]
         entry.update(version=name, date=today, size=size)
         if notes:

@@ -1,21 +1,38 @@
 {
   "history": [
     {
-      "version": "1.0",
+      "version": "52",
       "versionCode": 1,
       "date": "2026-11-16",
       "size": "20.3 MB",
       "notes": [
-        "Latest build of Sadupyog"
+        "Several new themes added inside the app",
+        "Refreshed user interface for a better look",
+        "Many bug fixes",
+        "Smoother performance with much less lag",
+        "Improved voice conversation option"
+      ]
+    },
+    {
+      "version": "1.0",
+      "versionCode": 1,
+      "date": "2026-10-16",
+      "size": "11.9 MB",
+      "notes": [
+        "First release."
       ]
     }
   ],
-  "version": "1.0",
+  "version": "52",
   "versionCode": 1,
   "size": "20.3 MB",
   "date": "2026-11-16",
   "file": "Sadupyog.apk",
   "notes": [
-    "Latest build of Sadupyog"
+    "Several new themes added inside the app",
+    "Refreshed user interface for a better look",
+    "Many bug fixes",
+    "Smoother performance with much less lag",
+    "Improved voice conversation option"
   ]
 }
