@@ -1,6 +1,18 @@
 {
   "history": [
     {
+      "version": "63",
+      "versionCode": 1,
+      "date": "2026-11-18",
+      "size": "20.3 MB",
+      "notes": [
+        "New Bhaiya, Didi and Mentor added",
+        "New look for the whole app",
+        "Fixed the live voice bug",
+        "Video source search for questions"
+      ]
+    },
+    {
       "version": "52",
       "versionCode": 1,
       "date": "2026-11-16",
@@ -23,16 +35,15 @@
       ]
     }
   ],
-  "version": "52",
+  "version": "63",
   "versionCode": 1,
   "size": "20.3 MB",
-  "date": "2026-11-16",
+  "date": "2026-11-18",
   "file": "Sadupyog.apk",
   "notes": [
-    "Several new themes added inside the app",
-    "Refreshed user interface for a better look",
-    "Many bug fixes",
-    "Smoother performance with much less lag",
-    "Improved voice conversation option"
+    "New Bhaiya, Didi and Mentor added",
+    "New look for the whole app",
+    "Fixed the live voice bug",
+    "Video source search for questions"
   ]
 }
