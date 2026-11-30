@@ -221,12 +221,61 @@ h2 em{font-style:italic;font-weight:500;color:var(--teal2)}
 /* ===== install ===== */
 .install{padding:clamp(28px,5vw,56px);display:grid;gap:34px}
 .install h2{font-size:clamp(28px,4vw,42px)}
-.steps-list{list-style:none;counter-reset:s;display:grid;gap:14px}
-.steps-list li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;color:var(--ink2)}
-.steps-list li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--teal);background:#fff;border:1px solid var(--line);box-shadow:0 6px 14px -8px rgba(15,71,87,.4)}
-.steps-list b{color:var(--ink)}
 .dl-meta{margin-top:14px;font-size:14px;color:var(--muted);font-weight:600}
-@media(min-width:900px){.install{grid-template-columns:1fr 1fr;align-items:center}}
+.install{text-align:center;justify-items:center;gap:0}
+.install .sec-lead{margin-inline:auto}
+.install .cta{justify-content:center}
+.install h2{margin-inline:auto}
+
+/* ===== visual install guide ===== */
+.guide{margin-top:clamp(56px,8vw,96px)}
+.guide-head{text-align:center}
+.guide-head h2{margin-inline:auto}
+.guide-head .sec-lead{margin-inline:auto}
+.g-steps{position:relative;display:grid;gap:44px;margin-top:58px;grid-template-columns:1fr}
+.g-line{display:none;position:absolute;left:12.5%;right:12.5%;top:19px;height:3px;border-radius:3px;background:rgba(13,43,54,.1)}
+.g-line b{display:block;height:100%;border-radius:3px;transform-origin:0 50%;transform:scaleX(var(--gp,0));background:linear-gradient(90deg,var(--blue),var(--green),var(--orange))}
+.g-step{position:relative;padding:50px 22px 28px;text-align:center}
+.g-num{position:absolute;top:-20px;left:50%;translate:-50% 0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;color:#fff;box-shadow:0 10px 20px -8px rgba(15,71,87,.55),0 0 0 5px rgba(255,255,255,.7)}
+.g-step:nth-child(2) .g-num{background:linear-gradient(135deg,#2f9fe6,#1c78bd)}
+.g-step:nth-child(3) .g-num{background:linear-gradient(135deg,#5dbb3f,#3d9a27)}
+.g-step:nth-child(4) .g-num{background:linear-gradient(135deg,#f59a23,#d97a06)}
+.g-step:nth-child(5) .g-num{background:linear-gradient(135deg,var(--teal),var(--teal2))}
+.g-step h3{font-size:19px;margin:20px 0 8px}
+.g-step p{font-size:15px;color:var(--ink2)}
+.g-vis{display:grid;place-items:center;padding:20px 0 6px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(214,236,242,.45));border:1px solid rgba(255,255,255,.8);overflow:hidden}
+.mp{position:relative;width:144px;height:200px;border-radius:24px 24px 0 0;padding:6px 6px 0;background:linear-gradient(150deg,#fff,#dbe8ec);border:1px solid #fff;border-bottom:0;box-shadow:0 18px 30px -16px rgba(15,71,87,.5)}
+.mp .sc{position:relative;height:100%;border-radius:19px 19px 0 0;background:#f4f9fb;overflow:hidden;padding:22px 10px 10px;font-size:10.5px;line-height:1.35;color:var(--ink);text-align:left}
+.mp .sc::before{content:"";position:absolute;top:7px;left:50%;width:34px;height:5px;border-radius:5px;background:#cfdde2;translate:-50% 0}
+.mp .t{font-weight:800;font-size:11px}
+.mp .sub{color:var(--muted);font-size:9.5px;margin-top:2px}
+.mbtn{display:block;margin-top:10px;padding:8px 6px;border-radius:999px;text-align:center;font-weight:800;font-size:10.5px;color:#fff;background:linear-gradient(135deg,var(--teal),var(--teal2));position:relative}
+.mbtn.ghost{color:var(--ink2);background:#e5eef1}
+.mprog{margin-top:14px}
+.mprog span{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.mprog div{height:6px;border-radius:5px;background:#dbe7eb;overflow:hidden}
+.mprog i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--blue));animation:fill 3.6s ease-in-out infinite}
+@keyframes fill{0%{width:0}70%,100%{width:100%}}
+.tap{position:absolute;right:12px;bottom:-6px;width:26px;height:26px;border-radius:50%;pointer-events:none;
+  background:rgba(245,154,35,.32);border:2px solid rgba(245,154,35,.9);animation:tap 2.4s ease-out infinite}
+@keyframes tap{0%{transform:scale(.5);opacity:1}80%,100%{transform:scale(1.7);opacity:0}}
+.dlg{margin-top:6px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 20px -14px rgba(15,71,87,.5)}
+.dlg b{display:block;font-size:10.5px}
+.dlg p{font-size:9.5px;color:var(--muted);margin:3px 0 0}
+.dlg .row{display:flex;gap:6px;margin-top:9px;align-items:center}
+.dlg .row .mbtn{margin:0;flex:1;padding:7px 4px;font-size:9.5px;border-radius:9px;white-space:nowrap}
+.setrow{display:flex;align-items:center;gap:6px;margin-top:12px;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.setrow .ic{width:15px;height:15px;border-radius:50%;background:conic-gradient(#ea4335 0 33%,#fbbc05 0 66%,#34a853 0);flex:none}
+.setrow span{flex:1;font-weight:700;font-size:10px}
+.tg{position:relative;width:28px;height:16px;border-radius:12px;background:#c7d5da;animation:tgbg 3.6s ease-in-out infinite;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);animation:tgk 3.6s ease-in-out infinite}
+@keyframes tgbg{0%,25%{background:#c7d5da}45%,100%{background:var(--green)}}
+@keyframes tgk{0%,25%{left:2px}45%,100%{left:14px}}
+.appic{display:flex;align-items:center;gap:8px;margin-top:4px}
+.appic svg{width:30px;height:30px;border-radius:9px;flex:none}
+@media(min-width:700px){.g-steps{grid-template-columns:repeat(2,1fr);gap:56px 22px}}
+@media(min-width:1040px){.g-steps{grid-template-columns:repeat(4,1fr)}.g-line{display:block}}
 
 .faq{margin-top:26px;display:grid;gap:12px;max-width:820px}
 details{padding:4px 24px;border-radius:20px}
@@ -468,12 +517,61 @@ footer a:hover{color:var(--ink)}
           </div>
           <p class="dl-meta" id="dlMeta"></p>
         </div>
-        <ol class="steps-list">
-          <li><span>Wait for the APK file to finish downloading.</span></li>
-          <li><span>Open <b>Settings → Security</b> and allow <b>Install unknown apps</b> for your browser or file manager.</span></li>
-          <li><span>Open your <b>Downloads</b> folder and tap the Sadupyog file.</span></li>
-          <li><span>Press <b>Install</b>, then <b>Open</b> and start practising.</span></li>
-        </ol>
+      </div>
+
+      <div class="guide" id="guide">
+        <div class="guide-head">
+          <span class="eyebrow rv">Install guide</span>
+          <h2 class="rv" style="--d:.06s">Four taps and <em>you're in.</em></h2>
+          <p class="sec-lead rv" style="--d:.12s">Follow these steps once. Your screen may look a little different on your phone, but the steps are the same.</p>
+        </div>
+        <div class="g-steps" id="gSteps">
+          <i class="g-line" aria-hidden="true"><b></b></i>
+
+          <article class="g-step glass rv" style="--d:0s">
+            <span class="g-num">1</span>
+            <div class="g-vis" aria-hidden="true"><div class="mp"><div class="sc">
+              <div class="t">Sadupyog</div><div class="sub">Board exam app</div>
+              <span class="mbtn">Download APK<i class="tap"></i></span>
+              <div class="mprog"><span>Downloading…</span><div><i></i></div></div>
+            </div></div></div>
+            <h3>Tap Download</h3>
+            <p>Press the <b>Download APK</b> button on this page. The file starts downloading right away.</p>
+          </article>
+
+          <article class="g-step glass rv" style="--d:.08s">
+            <span class="g-num">2</span>
+            <div class="g-vis" aria-hidden="true"><div class="mp"><div class="sc">
+              <div class="dlg"><b>Keep Sadupyog.apk?</b><p>This type of file can harm your device.</p>
+                <div class="row"><span class="mbtn ghost">Cancel</span><span class="mbtn">Keep<i class="tap" style="right:6px;bottom:-8px"></i></span></div>
+              </div>
+            </div></div></div>
+            <h3>Keep the file</h3>
+            <p>Your phone may warn about the file. It does this for every app outside the Play Store. Tap <b>Keep</b> or <b>Download anyway</b>.</p>
+          </article>
+
+          <article class="g-step glass rv" style="--d:.16s">
+            <span class="g-num">3</span>
+            <div class="g-vis" aria-hidden="true"><div class="mp"><div class="sc">
+              <div class="t">Install unknown apps</div><div class="sub">Allow from this source</div>
+              <div class="setrow"><i class="ic"></i><span>Chrome</span><i class="tg"></i></div>
+            </div></div></div>
+            <h3>Allow installs</h3>
+            <p>Open the downloaded file. If asked, tap <b>Settings</b> and turn on <b>Allow from this source</b>, then go back.</p>
+          </article>
+
+          <article class="g-step glass rv" style="--d:.24s">
+            <span class="g-num">4</span>
+            <div class="g-vis" aria-hidden="true"><div class="mp"><div class="sc">
+              <div class="appic"><svg viewBox="0 0 100 100"><use href="#logo"/></svg><div class="t">Sadupyog</div></div>
+              <div class="dlg"><b>Install this app?</b><p>Do you want to install this app?</p>
+                <div class="row"><span class="mbtn ghost">Cancel</span><span class="mbtn">Install<i class="tap" style="right:6px;bottom:-8px"></i></span></div>
+              </div>
+            </div></div></div>
+            <h3>Install and open</h3>
+            <p>Tap <b>Install</b>. If Play Protect asks, choose <b>Install anyway</b>. Then tap <b>Open</b> and start practising.</p>
+          </article>
+        </div>
       </div>
 
       <div class="faq">
@@ -585,6 +683,12 @@ function onScroll(){
     root.style.setProperty('--sy', y.toFixed(0));
     const hp = Math.min(1, Math.max(0, y / (hero.offsetHeight * .8)));
     root.style.setProperty('--hp', hp.toFixed(3));
+  }
+  const gs = document.getElementById('gSteps');
+  if(gs){
+    const r = gs.getBoundingClientRect();
+    const gp = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / Math.max(1, r.height * .7)));
+    root.style.setProperty('--gp', gp.toFixed(3));
   }
   ticking = false;
 }
