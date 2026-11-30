@@ -5,6 +5,8 @@ Sadupyog release helper.
 Usage:
     python3 release.py path/to/app-debug.apk --notes "Faster loading; New PDF tests"
     python3 release.py path/to/app-debug.apk --version 52 --notes "..."   # show a different version name
+    python3 release.py --url "<Google Drive share link>" --version 64 --size "62 MB" --notes "..."
+        # big APK hosted elsewhere (Google Drive etc.): the site button points to that link
 
 What it does (no extra packages needed):
   1. Reads versionName / versionCode from the APK itself.
@@ -63,29 +65,48 @@ def read_manifest(apk):
     sys.exit("Could not read the APK manifest.")
 
 
+def direct_link(url):
+    """Turn a Google Drive share link into a direct-download link; other links are used as they are."""
+    m = re.search(r"drive\.google\.com/file/d/([\w-]+)", url) or re.search(r"[?&]id=([\w-]+)", url) if "drive.google.com" in url else None
+    return f"https://drive.google.com/uc?export=download&id={m.group(1)}" if m else url
+
+
 def main():
     ap = argparse.ArgumentParser(description="Publish a new Sadupyog APK to the website folder.")
-    ap.add_argument("apk")
+    ap.add_argument("apk", nargs="?", help="APK file (not needed when --url is used)")
+    ap.add_argument("--url", default="", help="Public download link (e.g. Google Drive) instead of hosting the APK here")
+    ap.add_argument("--size", default="", help='Size to show when using --url, e.g. "62 MB"')
     ap.add_argument("--version", default="", help="Show this version name instead of the one inside the APK")
     ap.add_argument("--notes", default="", help='What\'s new, separated with ";"')
     a = ap.parse_args()
 
-    m = read_manifest(a.apk)
+    url = direct_link(a.url.strip()) if a.url else ""
+    if a.apk:
+        m = read_manifest(a.apk)
+    elif url:
+        if not (a.version and a.size):
+            sys.exit("With --url please also give --version and --size.")
+        m = {}
+    else:
+        sys.exit("Give an APK file, or --url with --version and --size.")
     name = a.version.strip() or str(m.get("versionName", "1.0"))
-    code = int(m.get("versionCode", 1))
-    size = f"{os.path.getsize(a.apk) / 1048576:.1f} MB"
+    code = int(m.get("versionCode", 0))
+    size = a.size.strip() if (url and a.size) else f"{os.path.getsize(a.apk) / 1048576:.1f} MB"
     ist = timezone(timedelta(hours=5, minutes=30))
     today = datetime.now(ist).strftime("%Y-%m-%d")
     notes = [n.strip() for n in a.notes.split(";") if n.strip()]
 
-    shutil.copyfile(a.apk, os.path.join(HERE, "Sadupyog.apk"))
+    if a.apk and not url:
+        shutil.copyfile(a.apk, os.path.join(HERE, "Sadupyog.apk"))
 
     vp = os.path.join(HERE, "version.json")
     data = json.load(open(vp, encoding="utf-8")) if os.path.exists(vp) else {"history": []}
     hist = data.get("history", [])
-    if hist and hist[0].get("versionCode") == code and hist[0].get("version") == name:
+    if hist and hist[0].get("version") == name:
         entry = hist[0]
         entry.update(version=name, date=today, size=size)
+        if code:
+            entry["versionCode"] = code
         if notes:
             entry["notes"] = notes
         action = "refreshed existing release"
@@ -94,8 +115,12 @@ def main():
                  "notes": notes or ["New build."]}
         hist.insert(0, entry)
         action = "added new release"
-    data.update(version=entry["version"], versionCode=code, size=size, date=today,
-                file="Sadupyog.apk", notes=entry["notes"], history=hist)
+    data.update(version=entry["version"], versionCode=entry.get("versionCode", code), size=size, date=today,
+                file=url or "Sadupyog.apk", notes=entry["notes"], history=hist)
+    if url:
+        data["url"] = url
+    else:
+        data.pop("url", None)
     json.dump(data, open(vp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     open(vp, "a").write("\n")
 
@@ -103,9 +128,11 @@ def main():
     html = open(ip, encoding="utf-8").read()
     html = re.sub(r'APP_VERSION: "[^"]*"', f'APP_VERSION: "{name}"', html, count=1)
     html = re.sub(r'APP_SIZE: "[^"]*"', f'APP_SIZE: "{size}"', html, count=1)
+    html = re.sub(r'APK_URL: "[^"]*"', lambda _: f'APK_URL: "{url or "Sadupyog.apk"}"', html, count=1)
     open(ip, "w", encoding="utf-8").write(html)
 
     print(f"{action}: v{name} (code {code}), {size}, {today}")
+    print("Download link:", url or "Sadupyog.apk (hosted with the site)")
     print("Notes:", "; ".join(entry["notes"]))
 
 
